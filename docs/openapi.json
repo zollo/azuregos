@@ -1602,6 +1602,7 @@
             "type": "string"
           },
           "field_values": {
+            "additionalProperties": true,
             "title": "Field Values",
             "type": "object"
           },
@@ -1745,6 +1746,7 @@
             "type": "string"
           },
           "field_values": {
+            "additionalProperties": true,
             "title": "Field Values",
             "type": "object"
           },
@@ -2014,6 +2016,13 @@
       },
       "ValidationError": {
         "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
           "loc": {
             "items": {
               "anyOf": [
@@ -2073,6 +2082,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "title": "Response Root",
                   "type": "object"
                 }
@@ -2114,6 +2124,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "title": "Response List Ado Area Paths",
                   "type": "object"
                 }
@@ -2289,6 +2300,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "title": "Response List Ado Projects",
                   "type": "object"
                 }
@@ -2335,6 +2347,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "title": "Response List Ado Work Item Types",
                   "type": "object"
                 }
@@ -2822,6 +2835,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "title": "Response Health",
                   "type": "object"
                 }
@@ -2845,6 +2859,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "title": "Response Readiness",
                   "type": "object"
                 }
@@ -2944,6 +2959,7 @@
               "application/json": {
                 "schema": {
                   "items": {
+                    "additionalProperties": true,
                     "type": "object"
                   },
                   "title": "Response Portal Catalog",

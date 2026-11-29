@@ -83,7 +83,7 @@ The primary dev box (WSL) has no `pip`, `node`, or `docker`, so local checks are
 
 ## Gotchas (each has bitten this repo)
 
-- **FastAPI 0.115:** don't annotate 204 routes with `-> None` — it's inferred as a response model and crashes app startup. `tests/test_app_smoke.py` builds the app + OpenAPI schema to catch this class of bug.
+- **FastAPI:** don't annotate 204 routes with `-> None` — it's inferred as a response model and crashes app startup. `tests/test_app_smoke.py` builds the app + OpenAPI schema to catch this class of bug.
 - **Celery tasks** run each invocation in a fresh `asyncio.run`; use `db.create_worker_engine()` (NullPool, disposed per run), never the shared pooled engine.
 - **Migrations** are hand-written in `app/migrations/versions/` and chained via `down_revision`. That directory has relaxed ruff rules (E501/I001).
 - **Slugs** regenerate only when the name actually changes, and `_unique_slug` must exclude the current row.
