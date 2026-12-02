@@ -1,0 +1,4794 @@
+{
+  "server": "azuregos",
+  "transport": "streamable-http",
+  "path": "/mcp",
+  "auth": "Authorization: Bearer <API key>",
+  "generated_from": "openapi.json (one tool per operationId)",
+  "excluded_operations": {
+    "create_api_key": "API keys can't manage API keys; use the web UI.",
+    "list_api_keys": "API keys can't manage API keys; use the web UI.",
+    "login": "Returns a bearer token; MCP clients authenticate with an API key and must not hand tokens to the model.",
+    "oidc_callback": "Browser redirect step of federated login.",
+    "oidc_login": "Browser redirect step of federated login.",
+    "register": "Returns a bearer token; MCP clients authenticate with an API key and must not hand tokens to the model.",
+    "revoke_api_key": "API keys can't manage API keys; use the web UI.",
+    "root": "Service banner; use health and build_info.",
+    "saml_acs": "Browser redirect step of federated login.",
+    "saml_login": "Browser redirect step of federated login."
+  },
+  "tools": [
+    {
+      "name": "add_ticket_comment",
+      "title": "Add Ticket Comment",
+      "description": "Post a reply to a ticket's discussion.\n\nComments are created in ADO under the service account, so we prepend an\nattribution line naming the real author.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Ticket Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "author": {
+            "type": "string",
+            "title": "Author"
+          },
+          "author_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "author",
+          "created_at"
+        ],
+        "title": "TicketComment"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "build_info",
+      "title": "Build Info",
+      "description": "Current build/runtime info. Requires authentication.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": "Azuregos API"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "git_commit": {
+            "type": "string",
+            "title": "Git Commit"
+          },
+          "build_time": {
+            "type": "string",
+            "title": "Build Time"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          },
+          "ado_configured": {
+            "type": "boolean",
+            "title": "Ado Configured"
+          },
+          "ado_source": {
+            "type": "string",
+            "title": "Ado Source",
+            "default": "none"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "git_commit",
+          "build_time",
+          "environment",
+          "ado_configured"
+        ],
+        "title": "BuildInfo"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_category",
+      "title": "Create Category",
+      "description": "Create Category",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty uses the default icon.",
+            "default": ""
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "description": "Position in the catalog; lower numbers come first.",
+            "default": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty uses the default icon.",
+            "default": ""
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "description": "Position in the catalog; lower numbers come first.",
+            "default": 0
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "slug",
+          "created_at"
+        ],
+        "title": "CategoryRead"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_portal",
+      "title": "Create Portal",
+      "description": "Create Portal",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog and on the form (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty inherits the category's icon.",
+            "default": ""
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id",
+            "description": "ID of the catalog category; null puts the portal under General."
+          },
+          "ado_project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Project",
+            "description": "ADO project for the work items; null uses the connection's default project."
+          },
+          "work_item_type": {
+            "type": "string",
+            "title": "Work Item Type",
+            "description": "ADO work item type created for each ticket.",
+            "default": "Issue"
+          },
+          "area_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Path",
+            "description": "ADO area path (Project\\Team) for the work items; null uses the project root."
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/$defs/FieldDefinition"
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "Custom form fields. Title and Description are implicit and not listed here."
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "Whether end users can see and submit to the portal.",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "$defs": {
+          "FieldDefinition": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+$",
+                "title": "Name",
+                "description": "Stable key of the value in the ticket's field values."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "title": "Label",
+                "description": "Label shown on the form."
+              },
+              "type": {
+                "$ref": "#/$defs/FieldType",
+                "description": "Input type.",
+                "default": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "title": "Required",
+                "description": "Whether the submitter must fill it in.",
+                "default": false
+              },
+              "placeholder": {
+                "type": "string",
+                "title": "Placeholder",
+                "description": "Placeholder text of the input.",
+                "default": ""
+              },
+              "help_text": {
+                "type": "string",
+                "title": "Help Text",
+                "description": "Help text shown under the input.",
+                "default": ""
+              },
+              "options": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Options",
+                "description": "Choices of a select or multiselect field."
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Default",
+                "description": "Initial value of the input."
+              },
+              "ado_field_ref": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Field Ref",
+                "description": "ADO field reference name to map the value onto, e.g. Microsoft.VSTS.Common.Priority. Unmapped values go into the description."
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "label"
+            ],
+            "title": "FieldDefinition",
+            "description": "One custom field on a portal form.\n\n``name`` is the stable key used in ``Ticket.field_values``. If\n``ado_field_ref`` is set (e.g. ``Microsoft.VSTS.Common.Priority``) the value\nis mapped directly onto that ADO field; otherwise the value is appended to\nthe work-item description and mirrored into an Azuregos metadata tag."
+          },
+          "FieldType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "select",
+              "multiselect",
+              "date",
+              "checkbox",
+              "email"
+            ],
+            "title": "FieldType"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog and on the form (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty inherits the category's icon.",
+            "default": ""
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id",
+            "description": "ID of the catalog category; null puts the portal under General."
+          },
+          "ado_project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Project",
+            "description": "ADO project for the work items; null uses the connection's default project."
+          },
+          "work_item_type": {
+            "type": "string",
+            "title": "Work Item Type",
+            "description": "ADO work item type created for each ticket.",
+            "default": "Issue"
+          },
+          "area_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Path",
+            "description": "ADO area path (Project\\Team) for the work items; null uses the project root."
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/$defs/FieldDefinition"
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "Custom form fields. Title and Description are implicit and not listed here."
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "Whether end users can see and submit to the portal.",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "effective_icon": {
+            "type": "string",
+            "title": "Effective Icon",
+            "default": "ticket"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "slug",
+          "created_at"
+        ],
+        "title": "PortalRead",
+        "$defs": {
+          "FieldDefinition": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+$",
+                "title": "Name",
+                "description": "Stable key of the value in the ticket's field values."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "title": "Label",
+                "description": "Label shown on the form."
+              },
+              "type": {
+                "$ref": "#/$defs/FieldType",
+                "description": "Input type.",
+                "default": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "title": "Required",
+                "description": "Whether the submitter must fill it in.",
+                "default": false
+              },
+              "placeholder": {
+                "type": "string",
+                "title": "Placeholder",
+                "description": "Placeholder text of the input.",
+                "default": ""
+              },
+              "help_text": {
+                "type": "string",
+                "title": "Help Text",
+                "description": "Help text shown under the input.",
+                "default": ""
+              },
+              "options": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Options",
+                "description": "Choices of a select or multiselect field."
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Default",
+                "description": "Initial value of the input."
+              },
+              "ado_field_ref": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Field Ref",
+                "description": "ADO field reference name to map the value onto, e.g. Microsoft.VSTS.Common.Priority. Unmapped values go into the description."
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "label"
+            ],
+            "title": "FieldDefinition",
+            "description": "One custom field on a portal form.\n\n``name`` is the stable key used in ``Ticket.field_values``. If\n``ado_field_ref`` is set (e.g. ``Microsoft.VSTS.Common.Priority``) the value\nis mapped directly onto that ADO field; otherwise the value is appended to\nthe work-item description and mirrored into an Azuregos metadata tag."
+          },
+          "FieldType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "select",
+              "multiselect",
+              "date",
+              "checkbox",
+              "email"
+            ],
+            "title": "FieldType"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_ticket",
+      "title": "Create Ticket",
+      "description": "Create Ticket",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "portal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Portal Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "field_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Field Values"
+          }
+        },
+        "required": [
+          "portal_id",
+          "title"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "portal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Portal Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "field_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Field Values"
+          },
+          "submitter_email": {
+            "type": "string",
+            "title": "Submitter Email"
+          },
+          "ado_work_item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Work Item Id"
+          },
+          "ado_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Url"
+          },
+          "ado_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado State"
+          },
+          "sync_status": {
+            "$ref": "#/$defs/SyncStatus"
+          },
+          "sync_attempts": {
+            "type": "integer",
+            "title": "Sync Attempts"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "portal_id",
+          "title",
+          "description",
+          "field_values",
+          "submitter_email",
+          "ado_work_item_id",
+          "ado_url",
+          "ado_state",
+          "sync_status",
+          "sync_attempts",
+          "last_error",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TicketRead",
+        "$defs": {
+          "SyncStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "syncing",
+              "synced",
+              "failed"
+            ],
+            "title": "SyncStatus"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_user",
+      "title": "Create User",
+      "description": "Create a local account. Needs a session sign-in: it sets a password.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "Sign-in email address; it can't be changed later."
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Name shown in the UI and on ADO comments.",
+            "default": ""
+          },
+          "role": {
+            "$ref": "#/$defs/UserRole",
+            "description": "super_admin > admin > portal_admin > end_user. Only a super admin can grant super_admin.",
+            "default": "end_user"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "description": "Password for local sign-in."
+          },
+          "portal_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Portal Ids",
+            "description": "IDs of the portals a portal_admin manages; ignored for other roles.",
+            "default": []
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "$defs": {
+          "UserRole": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "portal_admin",
+              "end_user"
+            ],
+            "title": "UserRole"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "Sign-in email address; it can't be changed later."
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Name shown in the UI and on ADO comments.",
+            "default": ""
+          },
+          "role": {
+            "$ref": "#/$defs/UserRole",
+            "description": "super_admin > admin > portal_admin > end_user. Only a super admin can grant super_admin.",
+            "default": "end_user"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "provider": {
+            "$ref": "#/$defs/AuthProvider"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "portal_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Portal Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "id",
+          "provider",
+          "is_active",
+          "created_at"
+        ],
+        "title": "UserRead",
+        "$defs": {
+          "AuthProvider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "oidc",
+              "saml"
+            ],
+            "title": "AuthProvider"
+          },
+          "UserRole": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "portal_admin",
+              "end_user"
+            ],
+            "title": "UserRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_ado_connection",
+      "title": "Delete Ado Connection",
+      "description": "Remove the saved connection, reverting to the ADO_* env vars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_category",
+      "title": "Delete Category",
+      "description": "Delete Category",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Category Id"
+          }
+        },
+        "required": [
+          "category_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_oidc_settings",
+      "title": "Delete Oidc Settings",
+      "description": "Remove the saved OIDC settings, reverting to the OIDC_* env vars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_portal",
+      "title": "Delete Portal",
+      "description": "Delete Portal",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "portal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Portal Id"
+          }
+        },
+        "required": [
+          "portal_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_saml_settings",
+      "title": "Delete Saml Settings",
+      "description": "Remove the saved SAML settings, reverting to the SAML_* env vars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_user",
+      "title": "Delete User",
+      "description": "Delete User",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "user_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_ado_connection",
+      "title": "Get Ado Connection",
+      "description": "Which connection is in effect, plus the saved and env values (no PATs).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AdoStoredConnection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/AdoConnectionValues"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "configured",
+          "stored",
+          "environment"
+        ],
+        "title": "AdoConnectionStatus",
+        "$defs": {
+          "AdoConnectionValues": {
+            "properties": {
+              "org_url": {
+                "type": "string",
+                "title": "Org Url"
+              },
+              "default_project": {
+                "type": "string",
+                "title": "Default Project"
+              },
+              "pat_set": {
+                "type": "boolean",
+                "title": "Pat Set"
+              }
+            },
+            "type": "object",
+            "required": [
+              "org_url",
+              "default_project",
+              "pat_set"
+            ],
+            "title": "AdoConnectionValues",
+            "description": "A connection's non-secret values. The PAT itself is never returned."
+          },
+          "AdoStoredConnection": {
+            "properties": {
+              "org_url": {
+                "type": "string",
+                "title": "Org Url"
+              },
+              "default_project": {
+                "type": "string",
+                "title": "Default Project"
+              },
+              "pat_set": {
+                "type": "boolean",
+                "title": "Pat Set"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              },
+              "updated_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Updated By"
+              }
+            },
+            "type": "object",
+            "required": [
+              "org_url",
+              "default_project",
+              "pat_set",
+              "updated_at"
+            ],
+            "title": "AdoStoredConnection"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_oidc_settings",
+      "title": "Get Oidc Settings",
+      "description": "Which OIDC settings are in effect, plus the saved and env values (no secrets).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/OidcStoredSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/OidcSettingsValues"
+          },
+          "effective_redirect_uri": {
+            "type": "string",
+            "title": "Effective Redirect Uri"
+          },
+          "default_redirect_uri": {
+            "type": "string",
+            "title": "Default Redirect Uri"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "enabled",
+          "configured",
+          "stored",
+          "environment",
+          "effective_redirect_uri",
+          "default_redirect_uri"
+        ],
+        "title": "OidcSettingsStatus",
+        "$defs": {
+          "OidcSettingsValues": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "discovery_url": {
+                "type": "string",
+                "title": "Discovery Url"
+              },
+              "client_id": {
+                "type": "string",
+                "title": "Client Id"
+              },
+              "client_secret_set": {
+                "type": "boolean",
+                "title": "Client Secret Set"
+              },
+              "redirect_uri": {
+                "type": "string",
+                "title": "Redirect Uri"
+              },
+              "scopes": {
+                "type": "string",
+                "title": "Scopes"
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "discovery_url",
+              "client_id",
+              "client_secret_set",
+              "redirect_uri",
+              "scopes"
+            ],
+            "title": "OidcSettingsValues",
+            "description": "Non-secret values. The client secret itself is never returned."
+          },
+          "OidcStoredSettings": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "discovery_url": {
+                "type": "string",
+                "title": "Discovery Url"
+              },
+              "client_id": {
+                "type": "string",
+                "title": "Client Id"
+              },
+              "client_secret_set": {
+                "type": "boolean",
+                "title": "Client Secret Set"
+              },
+              "redirect_uri": {
+                "type": "string",
+                "title": "Redirect Uri"
+              },
+              "scopes": {
+                "type": "string",
+                "title": "Scopes"
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              },
+              "updated_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Updated By"
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "discovery_url",
+              "client_id",
+              "client_secret_set",
+              "redirect_uri",
+              "scopes",
+              "updated_at"
+            ],
+            "title": "OidcStoredSettings"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_portal",
+      "title": "Get Portal",
+      "description": "Get Portal",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog and on the form (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty inherits the category's icon.",
+            "default": ""
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id",
+            "description": "ID of the catalog category; null puts the portal under General."
+          },
+          "ado_project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Project",
+            "description": "ADO project for the work items; null uses the connection's default project."
+          },
+          "work_item_type": {
+            "type": "string",
+            "title": "Work Item Type",
+            "description": "ADO work item type created for each ticket.",
+            "default": "Issue"
+          },
+          "area_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Path",
+            "description": "ADO area path (Project\\Team) for the work items; null uses the project root."
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/$defs/FieldDefinition"
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "Custom form fields. Title and Description are implicit and not listed here."
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "Whether end users can see and submit to the portal.",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "effective_icon": {
+            "type": "string",
+            "title": "Effective Icon",
+            "default": "ticket"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "slug",
+          "created_at"
+        ],
+        "title": "PortalRead",
+        "$defs": {
+          "FieldDefinition": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+$",
+                "title": "Name",
+                "description": "Stable key of the value in the ticket's field values."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "title": "Label",
+                "description": "Label shown on the form."
+              },
+              "type": {
+                "$ref": "#/$defs/FieldType",
+                "description": "Input type.",
+                "default": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "title": "Required",
+                "description": "Whether the submitter must fill it in.",
+                "default": false
+              },
+              "placeholder": {
+                "type": "string",
+                "title": "Placeholder",
+                "description": "Placeholder text of the input.",
+                "default": ""
+              },
+              "help_text": {
+                "type": "string",
+                "title": "Help Text",
+                "description": "Help text shown under the input.",
+                "default": ""
+              },
+              "options": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Options",
+                "description": "Choices of a select or multiselect field."
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Default",
+                "description": "Initial value of the input."
+              },
+              "ado_field_ref": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Field Ref",
+                "description": "ADO field reference name to map the value onto, e.g. Microsoft.VSTS.Common.Priority. Unmapped values go into the description."
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "label"
+            ],
+            "title": "FieldDefinition",
+            "description": "One custom field on a portal form.\n\n``name`` is the stable key used in ``Ticket.field_values``. If\n``ado_field_ref`` is set (e.g. ``Microsoft.VSTS.Common.Priority``) the value\nis mapped directly onto that ADO field; otherwise the value is appended to\nthe work-item description and mirrored into an Azuregos metadata tag."
+          },
+          "FieldType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "select",
+              "multiselect",
+              "date",
+              "checkbox",
+              "email"
+            ],
+            "title": "FieldType"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_saml_settings",
+      "title": "Get Saml Settings",
+      "description": "Which SAML settings are in effect, plus the saved and env values (no key).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SamlStoredSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/SamlSettingsValues"
+          },
+          "effective_acs_url": {
+            "type": "string",
+            "title": "Effective Acs Url"
+          },
+          "effective_sp_entity_id": {
+            "type": "string",
+            "title": "Effective Sp Entity Id"
+          },
+          "default_acs_url": {
+            "type": "string",
+            "title": "Default Acs Url"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "enabled",
+          "configured",
+          "stored",
+          "environment",
+          "effective_acs_url",
+          "effective_sp_entity_id",
+          "default_acs_url"
+        ],
+        "title": "SamlSettingsStatus",
+        "$defs": {
+          "SamlSettingsValues": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "metadata_url": {
+                "type": "string",
+                "title": "Metadata Url"
+              },
+              "metadata_xml": {
+                "type": "string",
+                "title": "Metadata Xml",
+                "default": ""
+              },
+              "sp_entity_id": {
+                "type": "string",
+                "title": "Sp Entity Id"
+              },
+              "acs_url": {
+                "type": "string",
+                "title": "Acs Url"
+              },
+              "sp_x509_cert": {
+                "type": "string",
+                "title": "Sp X509 Cert",
+                "default": ""
+              },
+              "sp_private_key_set": {
+                "type": "boolean",
+                "title": "Sp Private Key Set",
+                "default": false
+              },
+              "email_attribute": {
+                "type": "string",
+                "title": "Email Attribute",
+                "default": ""
+              },
+              "name_attribute": {
+                "type": "string",
+                "title": "Name Attribute",
+                "default": ""
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "metadata_url",
+              "sp_entity_id",
+              "acs_url"
+            ],
+            "title": "SamlSettingsValues"
+          },
+          "SamlStoredSettings": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "metadata_url": {
+                "type": "string",
+                "title": "Metadata Url"
+              },
+              "metadata_xml": {
+                "type": "string",
+                "title": "Metadata Xml",
+                "default": ""
+              },
+              "sp_entity_id": {
+                "type": "string",
+                "title": "Sp Entity Id"
+              },
+              "acs_url": {
+                "type": "string",
+                "title": "Acs Url"
+              },
+              "sp_x509_cert": {
+                "type": "string",
+                "title": "Sp X509 Cert",
+                "default": ""
+              },
+              "sp_private_key_set": {
+                "type": "boolean",
+                "title": "Sp Private Key Set",
+                "default": false
+              },
+              "email_attribute": {
+                "type": "string",
+                "title": "Email Attribute",
+                "default": ""
+              },
+              "name_attribute": {
+                "type": "string",
+                "title": "Name Attribute",
+                "default": ""
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              },
+              "updated_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Updated By"
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "metadata_url",
+              "sp_entity_id",
+              "acs_url",
+              "updated_at"
+            ],
+            "title": "SamlStoredSettings"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_ticket",
+      "title": "Get Ticket",
+      "description": "Get Ticket",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Ticket Id"
+          },
+          "refresh": {
+            "type": "boolean",
+            "default": false,
+            "title": "Refresh"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "portal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Portal Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "field_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Field Values"
+          },
+          "submitter_email": {
+            "type": "string",
+            "title": "Submitter Email"
+          },
+          "ado_work_item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Work Item Id"
+          },
+          "ado_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Url"
+          },
+          "ado_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado State"
+          },
+          "sync_status": {
+            "$ref": "#/$defs/SyncStatus"
+          },
+          "sync_attempts": {
+            "type": "integer",
+            "title": "Sync Attempts"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "portal_id",
+          "title",
+          "description",
+          "field_values",
+          "submitter_email",
+          "ado_work_item_id",
+          "ado_url",
+          "ado_state",
+          "sync_status",
+          "sync_attempts",
+          "last_error",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TicketRead",
+        "$defs": {
+          "SyncStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "syncing",
+              "synced",
+              "failed"
+            ],
+            "title": "SyncStatus"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "health",
+      "title": "Health",
+      "description": "Liveness \u2014 always cheap, no dependencies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "Response Health"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_ado_area_paths",
+      "title": "List Ado Area Paths",
+      "description": "Valid area paths for ``project`` (or the server default if omitted).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "title": "Response List Ado Area Paths"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_ado_projects",
+      "title": "List Ado Projects",
+      "description": "Projects in the configured org. Never errors hard so the editor can fall\nback to a free-text field: returns ``configured`` and an optional ``error``.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "Response List Ado Projects"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_ado_work_item_types",
+      "title": "List Ado Work Item Types",
+      "description": "Work-item types for ``project`` (or the server default if omitted).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "title": "Response List Ado Work Item Types"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_all_portals",
+      "title": "List All Portals",
+      "description": "Every portal for admins; a portal admin's assigned portals only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "$ref": "#/$defs/PortalRead"
+            },
+            "type": "array",
+            "title": "Response List All Portals"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "FieldDefinition": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+$",
+                "title": "Name",
+                "description": "Stable key of the value in the ticket's field values."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "title": "Label",
+                "description": "Label shown on the form."
+              },
+              "type": {
+                "$ref": "#/$defs/FieldType",
+                "description": "Input type.",
+                "default": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "title": "Required",
+                "description": "Whether the submitter must fill it in.",
+                "default": false
+              },
+              "placeholder": {
+                "type": "string",
+                "title": "Placeholder",
+                "description": "Placeholder text of the input.",
+                "default": ""
+              },
+              "help_text": {
+                "type": "string",
+                "title": "Help Text",
+                "description": "Help text shown under the input.",
+                "default": ""
+              },
+              "options": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Options",
+                "description": "Choices of a select or multiselect field."
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Default",
+                "description": "Initial value of the input."
+              },
+              "ado_field_ref": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Field Ref",
+                "description": "ADO field reference name to map the value onto, e.g. Microsoft.VSTS.Common.Priority. Unmapped values go into the description."
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "label"
+            ],
+            "title": "FieldDefinition",
+            "description": "One custom field on a portal form.\n\n``name`` is the stable key used in ``Ticket.field_values``. If\n``ado_field_ref`` is set (e.g. ``Microsoft.VSTS.Common.Priority``) the value\nis mapped directly onto that ADO field; otherwise the value is appended to\nthe work-item description and mirrored into an Azuregos metadata tag."
+          },
+          "FieldType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "select",
+              "multiselect",
+              "date",
+              "checkbox",
+              "email"
+            ],
+            "title": "FieldType"
+          },
+          "PortalRead": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Name",
+                "description": "Display name. The URL slug is derived from it."
+              },
+              "description": {
+                "type": "string",
+                "title": "Description",
+                "description": "Description shown in the catalog and on the form (Markdown).",
+                "default": ""
+              },
+              "icon": {
+                "type": "string",
+                "title": "Icon",
+                "description": "Lucide icon name; empty inherits the category's icon.",
+                "default": ""
+              },
+              "category_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category Id",
+                "description": "ID of the catalog category; null puts the portal under General."
+              },
+              "ado_project": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Project",
+                "description": "ADO project for the work items; null uses the connection's default project."
+              },
+              "work_item_type": {
+                "type": "string",
+                "title": "Work Item Type",
+                "description": "ADO work item type created for each ticket.",
+                "default": "Issue"
+              },
+              "area_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Area Path",
+                "description": "ADO area path (Project\\Team) for the work items; null uses the project root."
+              },
+              "fields": {
+                "items": {
+                  "$ref": "#/$defs/FieldDefinition"
+                },
+                "type": "array",
+                "title": "Fields",
+                "description": "Custom form fields. Title and Description are implicit and not listed here."
+              },
+              "is_active": {
+                "type": "boolean",
+                "title": "Is Active",
+                "description": "Whether end users can see and submit to the portal.",
+                "default": true
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "category_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category Name"
+              },
+              "effective_icon": {
+                "type": "string",
+                "title": "Effective Icon",
+                "default": "ticket"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "id",
+              "slug",
+              "created_at"
+            ],
+            "title": "PortalRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_categories",
+      "title": "List Categories",
+      "description": "List categories with a count of their active portals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "$ref": "#/$defs/CategoryWithCount"
+            },
+            "type": "array",
+            "title": "Response List Categories"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "CategoryWithCount": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Name",
+                "description": "Display name. The URL slug is derived from it."
+              },
+              "description": {
+                "type": "string",
+                "title": "Description",
+                "description": "Description shown in the catalog (Markdown).",
+                "default": ""
+              },
+              "icon": {
+                "type": "string",
+                "title": "Icon",
+                "description": "Lucide icon name; empty uses the default icon.",
+                "default": ""
+              },
+              "sort_order": {
+                "type": "integer",
+                "title": "Sort Order",
+                "description": "Position in the catalog; lower numbers come first.",
+                "default": 0
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "portal_count": {
+                "type": "integer",
+                "title": "Portal Count",
+                "default": 0
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "id",
+              "slug",
+              "created_at"
+            ],
+            "title": "CategoryWithCount"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_my_tickets",
+      "title": "List My Tickets",
+      "description": "List the caller's tickets. With ?all_tickets=true admins get every ticket\nand portal admins every ticket in their portals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "all_tickets": {
+            "type": "boolean",
+            "default": false,
+            "title": "All Tickets"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/TicketListItem"
+            },
+            "title": "Response List My Tickets"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "SyncStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "syncing",
+              "synced",
+              "failed"
+            ],
+            "title": "SyncStatus"
+          },
+          "TicketListItem": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "portal_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Portal Id"
+              },
+              "submitter_email": {
+                "type": "string",
+                "title": "Submitter Email"
+              },
+              "ado_work_item_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Work Item Id"
+              },
+              "ado_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Url"
+              },
+              "ado_state": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado State"
+              },
+              "sync_status": {
+                "$ref": "#/$defs/SyncStatus"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "portal_id",
+              "submitter_email",
+              "ado_work_item_id",
+              "ado_url",
+              "ado_state",
+              "sync_status",
+              "created_at"
+            ],
+            "title": "TicketListItem"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_ticket_comments",
+      "title": "List Ticket Comments",
+      "description": "The ADO discussion for a ticket. Empty until it's been synced to ADO.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Ticket Id"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/TicketComment"
+            },
+            "title": "Response List Ticket Comments"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "TicketComment": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "text": {
+                "type": "string",
+                "title": "Text"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "author_email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Author Email"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "text",
+              "author",
+              "created_at"
+            ],
+            "title": "TicketComment"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_users",
+      "title": "List Users",
+      "description": "List Users",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "$ref": "#/$defs/UserRead"
+            },
+            "type": "array",
+            "title": "Response List Users"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "AuthProvider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "oidc",
+              "saml"
+            ],
+            "title": "AuthProvider"
+          },
+          "UserRead": {
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "title": "Email",
+                "description": "Sign-in email address; it can't be changed later."
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name",
+                "description": "Name shown in the UI and on ADO comments.",
+                "default": ""
+              },
+              "role": {
+                "$ref": "#/$defs/UserRole",
+                "description": "super_admin > admin > portal_admin > end_user. Only a super admin can grant super_admin.",
+                "default": "end_user"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "provider": {
+                "$ref": "#/$defs/AuthProvider"
+              },
+              "is_active": {
+                "type": "boolean",
+                "title": "Is Active"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "portal_ids": {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "title": "Portal Ids",
+                "default": []
+              }
+            },
+            "type": "object",
+            "required": [
+              "email",
+              "id",
+              "provider",
+              "is_active",
+              "created_at"
+            ],
+            "title": "UserRead"
+          },
+          "UserRole": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "portal_admin",
+              "end_user"
+            ],
+            "title": "UserRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "me",
+      "title": "Me",
+      "description": "Me",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "Sign-in email address; it can't be changed later."
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Name shown in the UI and on ADO comments.",
+            "default": ""
+          },
+          "role": {
+            "$ref": "#/$defs/UserRole",
+            "description": "super_admin > admin > portal_admin > end_user. Only a super admin can grant super_admin.",
+            "default": "end_user"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "provider": {
+            "$ref": "#/$defs/AuthProvider"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "portal_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Portal Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "id",
+          "provider",
+          "is_active",
+          "created_at"
+        ],
+        "title": "UserRead",
+        "$defs": {
+          "AuthProvider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "oidc",
+              "saml"
+            ],
+            "title": "AuthProvider"
+          },
+          "UserRole": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "portal_admin",
+              "end_user"
+            ],
+            "title": "UserRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "portal_catalog",
+      "title": "Portal Catalog",
+      "description": "Active portals grouped by category, with uncategorized under 'General'.\n\nEvery real category is included even when it has no active portals (the\nfront page greys these out); 'General' appears only when it has portals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Response Portal Catalog"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "providers",
+      "title": "Providers",
+      "description": "Tell the frontend which login buttons to render, and their labels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "local": {
+            "type": "boolean",
+            "title": "Local",
+            "default": true
+          },
+          "oidc": {
+            "type": "boolean",
+            "title": "Oidc"
+          },
+          "saml": {
+            "type": "boolean",
+            "title": "Saml"
+          },
+          "oidc_label": {
+            "type": "string",
+            "title": "Oidc Label"
+          },
+          "saml_label": {
+            "type": "string",
+            "title": "Saml Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "oidc",
+          "saml",
+          "oidc_label",
+          "saml_label"
+        ],
+        "title": "AuthProviders",
+        "description": "Which login buttons the login page shows."
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "readiness",
+      "title": "Readiness",
+      "description": "Readiness \u2014 checks the DB (503 when it is unreachable) and reports ADO configuration.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "Response Readiness"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "retry_ticket",
+      "title": "Retry Ticket",
+      "description": "Force an immediate re-sync of a pending/failed ticket (admin, or an\nadmin of the ticket's portal).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Ticket Id"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "portal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Portal Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "field_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Field Values"
+          },
+          "submitter_email": {
+            "type": "string",
+            "title": "Submitter Email"
+          },
+          "ado_work_item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Work Item Id"
+          },
+          "ado_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Url"
+          },
+          "ado_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado State"
+          },
+          "sync_status": {
+            "$ref": "#/$defs/SyncStatus"
+          },
+          "sync_attempts": {
+            "type": "integer",
+            "title": "Sync Attempts"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "portal_id",
+          "title",
+          "description",
+          "field_values",
+          "submitter_email",
+          "ado_work_item_id",
+          "ado_url",
+          "ado_state",
+          "sync_status",
+          "sync_attempts",
+          "last_error",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TicketRead",
+        "$defs": {
+          "SyncStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "syncing",
+              "synced",
+              "failed"
+            ],
+            "title": "SyncStatus"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_ado_connection",
+      "title": "Save Ado Connection",
+      "description": "Save the UI connection; it then takes precedence over the ADO_* env vars.\n\nThe values are verified against ADO first. A definite rejection (bad PAT,\nunknown org/project) blocks the save; a transient error doesn't, matching\nhow portal saves treat an unreachable ADO.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Org Url",
+            "description": "Organization URL, e.g. https://dev.azure.com/your-org."
+          },
+          "pat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pat",
+            "description": "Personal access token. Blank keeps the saved one."
+          },
+          "default_project": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Default Project",
+            "description": "Project used by portals that don't name one.",
+            "default": ""
+          }
+        },
+        "required": [
+          "org_url"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AdoStoredConnection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/AdoConnectionValues"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "configured",
+          "stored",
+          "environment"
+        ],
+        "title": "AdoConnectionStatus",
+        "$defs": {
+          "AdoConnectionValues": {
+            "properties": {
+              "org_url": {
+                "type": "string",
+                "title": "Org Url"
+              },
+              "default_project": {
+                "type": "string",
+                "title": "Default Project"
+              },
+              "pat_set": {
+                "type": "boolean",
+                "title": "Pat Set"
+              }
+            },
+            "type": "object",
+            "required": [
+              "org_url",
+              "default_project",
+              "pat_set"
+            ],
+            "title": "AdoConnectionValues",
+            "description": "A connection's non-secret values. The PAT itself is never returned."
+          },
+          "AdoStoredConnection": {
+            "properties": {
+              "org_url": {
+                "type": "string",
+                "title": "Org Url"
+              },
+              "default_project": {
+                "type": "string",
+                "title": "Default Project"
+              },
+              "pat_set": {
+                "type": "boolean",
+                "title": "Pat Set"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              },
+              "updated_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Updated By"
+              }
+            },
+            "type": "object",
+            "required": [
+              "org_url",
+              "default_project",
+              "pat_set",
+              "updated_at"
+            ],
+            "title": "AdoStoredConnection"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_oidc_settings",
+      "title": "Save Oidc Settings",
+      "description": "Save OIDC settings; they then take precedence over the OIDC_* env vars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Show the OIDC login button and accept OIDC logins.",
+            "default": false
+          },
+          "discovery_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Discovery Url",
+            "description": "The IdP's OpenID configuration URL (.../.well-known/openid-configuration).",
+            "default": ""
+          },
+          "client_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Client Id",
+            "description": "Client ID at the IdP.",
+            "default": ""
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret",
+            "description": "Client secret at the IdP. Blank or omitted keeps the saved one."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Redirect Uri",
+            "description": "Redirect URI registered at the IdP. Blank uses <first CORS origin>/api/auth/oidc/callback.",
+            "default": ""
+          },
+          "scopes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Scopes",
+            "description": "Space-separated scopes to request; must include openid.",
+            "default": "openid email profile"
+          },
+          "button_label": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Button Label",
+            "description": "Login button text; blank uses a default.",
+            "default": ""
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/OidcStoredSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/OidcSettingsValues"
+          },
+          "effective_redirect_uri": {
+            "type": "string",
+            "title": "Effective Redirect Uri"
+          },
+          "default_redirect_uri": {
+            "type": "string",
+            "title": "Default Redirect Uri"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "enabled",
+          "configured",
+          "stored",
+          "environment",
+          "effective_redirect_uri",
+          "default_redirect_uri"
+        ],
+        "title": "OidcSettingsStatus",
+        "$defs": {
+          "OidcSettingsValues": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "discovery_url": {
+                "type": "string",
+                "title": "Discovery Url"
+              },
+              "client_id": {
+                "type": "string",
+                "title": "Client Id"
+              },
+              "client_secret_set": {
+                "type": "boolean",
+                "title": "Client Secret Set"
+              },
+              "redirect_uri": {
+                "type": "string",
+                "title": "Redirect Uri"
+              },
+              "scopes": {
+                "type": "string",
+                "title": "Scopes"
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "discovery_url",
+              "client_id",
+              "client_secret_set",
+              "redirect_uri",
+              "scopes"
+            ],
+            "title": "OidcSettingsValues",
+            "description": "Non-secret values. The client secret itself is never returned."
+          },
+          "OidcStoredSettings": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "discovery_url": {
+                "type": "string",
+                "title": "Discovery Url"
+              },
+              "client_id": {
+                "type": "string",
+                "title": "Client Id"
+              },
+              "client_secret_set": {
+                "type": "boolean",
+                "title": "Client Secret Set"
+              },
+              "redirect_uri": {
+                "type": "string",
+                "title": "Redirect Uri"
+              },
+              "scopes": {
+                "type": "string",
+                "title": "Scopes"
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              },
+              "updated_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Updated By"
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "discovery_url",
+              "client_id",
+              "client_secret_set",
+              "redirect_uri",
+              "scopes",
+              "updated_at"
+            ],
+            "title": "OidcStoredSettings"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_saml_settings",
+      "title": "Save Saml Settings",
+      "description": "Save SAML settings; they then take precedence over the SAML_* env vars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Show the SAML login button and accept SAML logins.",
+            "default": false
+          },
+          "metadata_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Metadata Url",
+            "description": "URL of the IdP's SAML metadata.",
+            "default": ""
+          },
+          "metadata_xml": {
+            "type": "string",
+            "maxLength": 200000,
+            "title": "Metadata Xml",
+            "description": "The IdP's SAML metadata XML, instead of metadata_url.",
+            "default": ""
+          },
+          "sp_entity_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Sp Entity Id",
+            "description": "Azuregos' entity ID (the SP).",
+            "default": "azuregos"
+          },
+          "acs_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Acs Url",
+            "description": "Assertion consumer service URL registered at the IdP. Blank uses <first CORS origin>/api/auth/saml/acs.",
+            "default": ""
+          },
+          "sp_x509_cert": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Sp X509 Cert",
+            "description": "PEM certificate Azuregos signs requests with; clearing it drops the key.",
+            "default": ""
+          },
+          "sp_private_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sp Private Key",
+            "description": "PEM private key of sp_x509_cert. Blank or omitted keeps the saved one."
+          },
+          "email_attribute": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Email Attribute",
+            "description": "Assertion attribute holding the email; blank tries common ones, then NameID.",
+            "default": ""
+          },
+          "name_attribute": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name Attribute",
+            "description": "Assertion attribute holding the display name.",
+            "default": ""
+          },
+          "button_label": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Button Label",
+            "description": "Login button text; blank uses a default.",
+            "default": ""
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SamlStoredSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/SamlSettingsValues"
+          },
+          "effective_acs_url": {
+            "type": "string",
+            "title": "Effective Acs Url"
+          },
+          "effective_sp_entity_id": {
+            "type": "string",
+            "title": "Effective Sp Entity Id"
+          },
+          "default_acs_url": {
+            "type": "string",
+            "title": "Default Acs Url"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "enabled",
+          "configured",
+          "stored",
+          "environment",
+          "effective_acs_url",
+          "effective_sp_entity_id",
+          "default_acs_url"
+        ],
+        "title": "SamlSettingsStatus",
+        "$defs": {
+          "SamlSettingsValues": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "metadata_url": {
+                "type": "string",
+                "title": "Metadata Url"
+              },
+              "metadata_xml": {
+                "type": "string",
+                "title": "Metadata Xml",
+                "default": ""
+              },
+              "sp_entity_id": {
+                "type": "string",
+                "title": "Sp Entity Id"
+              },
+              "acs_url": {
+                "type": "string",
+                "title": "Acs Url"
+              },
+              "sp_x509_cert": {
+                "type": "string",
+                "title": "Sp X509 Cert",
+                "default": ""
+              },
+              "sp_private_key_set": {
+                "type": "boolean",
+                "title": "Sp Private Key Set",
+                "default": false
+              },
+              "email_attribute": {
+                "type": "string",
+                "title": "Email Attribute",
+                "default": ""
+              },
+              "name_attribute": {
+                "type": "string",
+                "title": "Name Attribute",
+                "default": ""
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "metadata_url",
+              "sp_entity_id",
+              "acs_url"
+            ],
+            "title": "SamlSettingsValues"
+          },
+          "SamlStoredSettings": {
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "title": "Enabled"
+              },
+              "metadata_url": {
+                "type": "string",
+                "title": "Metadata Url"
+              },
+              "metadata_xml": {
+                "type": "string",
+                "title": "Metadata Xml",
+                "default": ""
+              },
+              "sp_entity_id": {
+                "type": "string",
+                "title": "Sp Entity Id"
+              },
+              "acs_url": {
+                "type": "string",
+                "title": "Acs Url"
+              },
+              "sp_x509_cert": {
+                "type": "string",
+                "title": "Sp X509 Cert",
+                "default": ""
+              },
+              "sp_private_key_set": {
+                "type": "boolean",
+                "title": "Sp Private Key Set",
+                "default": false
+              },
+              "email_attribute": {
+                "type": "string",
+                "title": "Email Attribute",
+                "default": ""
+              },
+              "name_attribute": {
+                "type": "string",
+                "title": "Name Attribute",
+                "default": ""
+              },
+              "button_label": {
+                "type": "string",
+                "title": "Button Label",
+                "default": ""
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              },
+              "updated_by": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Updated By"
+              }
+            },
+            "type": "object",
+            "required": [
+              "enabled",
+              "metadata_url",
+              "sp_entity_id",
+              "acs_url",
+              "updated_at"
+            ],
+            "title": "SamlStoredSettings"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "test_ado_connection",
+      "title": "Test Ado Connection",
+      "description": "Check connection values without saving. A blank PAT uses the saved one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Org Url",
+            "description": "Organization URL, e.g. https://dev.azure.com/your-org."
+          },
+          "pat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pat",
+            "description": "Personal access token. Blank keeps the saved one."
+          },
+          "default_project": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Default Project",
+            "description": "Project used by portals that don't name one.",
+            "default": ""
+          }
+        },
+        "required": [
+          "org_url"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "project_count": {
+            "type": "integer",
+            "title": "Project Count",
+            "default": 0
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "AdoConnectionTestResult"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "test_oidc_settings",
+      "title": "Test Oidc Settings",
+      "description": "Fetch the discovery document without saving anything.\n\nThis checks the IdP is reachable and the URL is an OpenID configuration;\nthe client ID and secret can only be proven by a real sign-in.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Show the OIDC login button and accept OIDC logins.",
+            "default": false
+          },
+          "discovery_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Discovery Url",
+            "description": "The IdP's OpenID configuration URL (.../.well-known/openid-configuration).",
+            "default": ""
+          },
+          "client_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Client Id",
+            "description": "Client ID at the IdP.",
+            "default": ""
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret",
+            "description": "Client secret at the IdP. Blank or omitted keeps the saved one."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Redirect Uri",
+            "description": "Redirect URI registered at the IdP. Blank uses <first CORS origin>/api/auth/oidc/callback.",
+            "default": ""
+          },
+          "scopes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Scopes",
+            "description": "Space-separated scopes to request; must include openid.",
+            "default": "openid email profile"
+          },
+          "button_label": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Button Label",
+            "description": "Login button text; blank uses a default.",
+            "default": ""
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer"
+          },
+          "authorization_endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorization Endpoint"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "OidcTestResult"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "test_saml_settings",
+      "title": "Test Saml Settings",
+      "description": "Read the IdP metadata (and check the SP key pair) without saving anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Show the SAML login button and accept SAML logins.",
+            "default": false
+          },
+          "metadata_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Metadata Url",
+            "description": "URL of the IdP's SAML metadata.",
+            "default": ""
+          },
+          "metadata_xml": {
+            "type": "string",
+            "maxLength": 200000,
+            "title": "Metadata Xml",
+            "description": "The IdP's SAML metadata XML, instead of metadata_url.",
+            "default": ""
+          },
+          "sp_entity_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Sp Entity Id",
+            "description": "Azuregos' entity ID (the SP).",
+            "default": "azuregos"
+          },
+          "acs_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Acs Url",
+            "description": "Assertion consumer service URL registered at the IdP. Blank uses <first CORS origin>/api/auth/saml/acs.",
+            "default": ""
+          },
+          "sp_x509_cert": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Sp X509 Cert",
+            "description": "PEM certificate Azuregos signs requests with; clearing it drops the key.",
+            "default": ""
+          },
+          "sp_private_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sp Private Key",
+            "description": "PEM private key of sp_x509_cert. Blank or omitted keeps the saved one."
+          },
+          "email_attribute": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Email Attribute",
+            "description": "Assertion attribute holding the email; blank tries common ones, then NameID.",
+            "default": ""
+          },
+          "name_attribute": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name Attribute",
+            "description": "Assertion attribute holding the display name.",
+            "default": ""
+          },
+          "button_label": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Button Label",
+            "description": "Login button text; blank uses a default.",
+            "default": ""
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "idp_entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idp Entity Id"
+          },
+          "sso_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sso Url"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "SamlTestResult"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_category",
+      "title": "Update Category",
+      "description": "Update Category",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Category Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Description shown in the catalog (Markdown)."
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon",
+            "description": "Lucide icon name; empty uses the default icon."
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order",
+            "description": "Position in the catalog; lower numbers come first."
+          }
+        },
+        "required": [
+          "category_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty uses the default icon.",
+            "default": ""
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "description": "Position in the catalog; lower numbers come first.",
+            "default": 0
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "slug",
+          "created_at"
+        ],
+        "title": "CategoryRead"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_portal",
+      "title": "Update Portal",
+      "description": "Update Portal",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "portal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Portal Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Description shown in the catalog and on the form (Markdown)."
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon",
+            "description": "Lucide icon name; empty inherits the category's icon."
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id",
+            "description": "ID of the catalog category; null puts the portal under General."
+          },
+          "ado_project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Project",
+            "description": "ADO project for the work items; null uses the connection's default project."
+          },
+          "work_item_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Item Type",
+            "description": "ADO work item type created for each ticket."
+          },
+          "area_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Path",
+            "description": "ADO area path (Project\\Team) for the work items; null uses the project root."
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/$defs/FieldDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields",
+            "description": "Custom form fields. Title and Description are implicit and not listed here."
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "description": "Whether end users can see and submit to the portal."
+          }
+        },
+        "required": [
+          "portal_id"
+        ],
+        "$defs": {
+          "FieldDefinition": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+$",
+                "title": "Name",
+                "description": "Stable key of the value in the ticket's field values."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "title": "Label",
+                "description": "Label shown on the form."
+              },
+              "type": {
+                "$ref": "#/$defs/FieldType",
+                "description": "Input type.",
+                "default": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "title": "Required",
+                "description": "Whether the submitter must fill it in.",
+                "default": false
+              },
+              "placeholder": {
+                "type": "string",
+                "title": "Placeholder",
+                "description": "Placeholder text of the input.",
+                "default": ""
+              },
+              "help_text": {
+                "type": "string",
+                "title": "Help Text",
+                "description": "Help text shown under the input.",
+                "default": ""
+              },
+              "options": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Options",
+                "description": "Choices of a select or multiselect field."
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Default",
+                "description": "Initial value of the input."
+              },
+              "ado_field_ref": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Field Ref",
+                "description": "ADO field reference name to map the value onto, e.g. Microsoft.VSTS.Common.Priority. Unmapped values go into the description."
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "label"
+            ],
+            "title": "FieldDefinition",
+            "description": "One custom field on a portal form.\n\n``name`` is the stable key used in ``Ticket.field_values``. If\n``ado_field_ref`` is set (e.g. ``Microsoft.VSTS.Common.Priority``) the value\nis mapped directly onto that ADO field; otherwise the value is appended to\nthe work-item description and mirrored into an Azuregos metadata tag."
+          },
+          "FieldType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "select",
+              "multiselect",
+              "date",
+              "checkbox",
+              "email"
+            ],
+            "title": "FieldType"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Display name. The URL slug is derived from it."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description shown in the catalog and on the form (Markdown).",
+            "default": ""
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Lucide icon name; empty inherits the category's icon.",
+            "default": ""
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id",
+            "description": "ID of the catalog category; null puts the portal under General."
+          },
+          "ado_project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ado Project",
+            "description": "ADO project for the work items; null uses the connection's default project."
+          },
+          "work_item_type": {
+            "type": "string",
+            "title": "Work Item Type",
+            "description": "ADO work item type created for each ticket.",
+            "default": "Issue"
+          },
+          "area_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Path",
+            "description": "ADO area path (Project\\Team) for the work items; null uses the project root."
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/$defs/FieldDefinition"
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "Custom form fields. Title and Description are implicit and not listed here."
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "Whether end users can see and submit to the portal.",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "effective_icon": {
+            "type": "string",
+            "title": "Effective Icon",
+            "default": "ticket"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "slug",
+          "created_at"
+        ],
+        "title": "PortalRead",
+        "$defs": {
+          "FieldDefinition": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_]+$",
+                "title": "Name",
+                "description": "Stable key of the value in the ticket's field values."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "title": "Label",
+                "description": "Label shown on the form."
+              },
+              "type": {
+                "$ref": "#/$defs/FieldType",
+                "description": "Input type.",
+                "default": "text"
+              },
+              "required": {
+                "type": "boolean",
+                "title": "Required",
+                "description": "Whether the submitter must fill it in.",
+                "default": false
+              },
+              "placeholder": {
+                "type": "string",
+                "title": "Placeholder",
+                "description": "Placeholder text of the input.",
+                "default": ""
+              },
+              "help_text": {
+                "type": "string",
+                "title": "Help Text",
+                "description": "Help text shown under the input.",
+                "default": ""
+              },
+              "options": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Options",
+                "description": "Choices of a select or multiselect field."
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Default",
+                "description": "Initial value of the input."
+              },
+              "ado_field_ref": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Ado Field Ref",
+                "description": "ADO field reference name to map the value onto, e.g. Microsoft.VSTS.Common.Priority. Unmapped values go into the description."
+              }
+            },
+            "type": "object",
+            "required": [
+              "name",
+              "label"
+            ],
+            "title": "FieldDefinition",
+            "description": "One custom field on a portal form.\n\n``name`` is the stable key used in ``Ticket.field_values``. If\n``ado_field_ref`` is set (e.g. ``Microsoft.VSTS.Common.Priority``) the value\nis mapped directly onto that ADO field; otherwise the value is appended to\nthe work-item description and mirrored into an Azuregos metadata tag."
+          },
+          "FieldType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "select",
+              "multiselect",
+              "date",
+              "checkbox",
+              "email"
+            ],
+            "title": "FieldType"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_user",
+      "title": "Update User",
+      "description": "Update an account. Setting `password` needs a session sign-in, not an API key.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Name shown in the UI and on ADO comments."
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "super_admin > admin > portal_admin > end_user. Only a super admin can grant super_admin."
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "description": "Whether the account can sign in."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Password for local sign-in."
+          },
+          "portal_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal Ids",
+            "description": "IDs of the portals a portal_admin manages; ignored for other roles."
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "$defs": {
+          "UserRole": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "portal_admin",
+              "end_user"
+            ],
+            "title": "UserRole"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "Sign-in email address; it can't be changed later."
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Name shown in the UI and on ADO comments.",
+            "default": ""
+          },
+          "role": {
+            "$ref": "#/$defs/UserRole",
+            "description": "super_admin > admin > portal_admin > end_user. Only a super admin can grant super_admin.",
+            "default": "end_user"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "provider": {
+            "$ref": "#/$defs/AuthProvider"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "portal_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Portal Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "id",
+          "provider",
+          "is_active",
+          "created_at"
+        ],
+        "title": "UserRead",
+        "$defs": {
+          "AuthProvider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "oidc",
+              "saml"
+            ],
+            "title": "AuthProvider"
+          },
+          "UserRole": {
+            "type": "string",
+            "enum": [
+              "super_admin",
+              "admin",
+              "portal_admin",
+              "end_user"
+            ],
+            "title": "UserRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

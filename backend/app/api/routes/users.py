@@ -12,7 +12,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin
+from app.api.deps import (
+    get_current_admin,
+    refuse_password_from_api_key,
+    signed_in_with_api_key,
+)
 from app.core.security import hash_password
 from app.db import get_db
 from app.models.user import User, UserRole
@@ -63,7 +67,10 @@ async def create_user(
     payload: UserCreate,
     db: AsyncSession = Depends(get_db),
     admin: User = Depends(get_current_admin),
+    via_key: bool = Depends(signed_in_with_api_key),
 ) -> User:
+    """Create a local account. Needs a session sign-in: it sets a password."""
+    refuse_password_from_api_key(via_key)
     _check_grant(admin, payload.role)
     if await user_service.get_by_email(db, payload.email):
         raise HTTPException(status_code=409, detail="Email already registered")
@@ -91,7 +98,11 @@ async def update_user(
     payload: UserUpdate,
     db: AsyncSession = Depends(get_db),
     admin: User = Depends(get_current_admin),
+    via_key: bool = Depends(signed_in_with_api_key),
 ) -> User:
+    """Update an account. Setting `password` needs a session sign-in, not an API key."""
+    if payload.password is not None:
+        refuse_password_from_api_key(via_key)
     user = await db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")

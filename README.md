@@ -197,17 +197,25 @@ the current one is committed at [docs/openapi.json](docs/openapi.json)).
 
 ### MCP server
 
-[`mcp-server/`](mcp-server/) is an MCP server that exposes the same API to AI
-assistants (Claude Code, Claude Desktop and other MCP clients), one tool per
-endpoint, generated from the spec so it never falls behind:
+Azuregos serves an [MCP](https://modelcontextprotocol.io) server at `/mcp`
+(streamable HTTP), so AI assistants (Claude, Copilot, Cursor and other MCP
+clients) can browse portals, raise and follow tickets, comment and, for staff,
+manage portals, categories, users and the Azure DevOps connection. There is
+one tool per API operation, generated from the OpenAPI spec when the app
+starts, so a new endpoint is a new tool;
+[docs/mcp-tools.json](docs/mcp-tools.json) lists them.
+
+Each user creates a personal API key on the **AI tools** page
+(`/integrations`), which also has copy-paste setup for each client. A key acts
+as its owner with the owner's role, so an end user's assistant can only do what
+that user can do in the web app. For example, with Claude Code:
 
 ```bash
-claude mcp add azuregos -e AZUREGOS_URL=https://azuregos.example.com \
-  -e AZUREGOS_EMAIL=assistant@example.com -e AZUREGOS_PASSWORD=... \
-  -- uvx --from "git+https://github.com/zollo/azuregos#subdirectory=mcp-server" azuregos-mcp
+claude mcp add --transport http azuregos https://azuregos.example.com/mcp \
+  --header "Authorization: Bearer azuregos_..."
 ```
 
-See [mcp-server/README.md](mcp-server/README.md) for setup and the tool list.
+Clients that only take a URL can pass the key as `?key=`.
 
 ## Ansible
 

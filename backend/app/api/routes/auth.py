@@ -25,7 +25,7 @@ from app.services.sso_settings import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 _CREDENTIAL_EXCHANGE = mcp_exclude(
-    "Returns a bearer token; the MCP server authenticates itself and must not "
+    "Returns a bearer token; MCP clients authenticate with an API key and must not "
     "hand tokens to the model."
 )
 _BROWSER_FLOW = mcp_exclude("Browser redirect step of federated login.")
