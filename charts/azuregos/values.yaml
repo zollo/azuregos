@@ -167,7 +167,9 @@ ingress:
   className: ""
   annotations: {}
   # -- Hostnames. Each gets /api, /mcp, /docs, /redoc, /openapi.json -> backend and
-  # everything else -> frontend.
+  # everything else -> frontend. URL-only MCP clients send their API key as
+  # /mcp?key=...: if the ingress controller keeps access logs, drop the query string
+  # from them (Traefik: accessLog.fields.names.RequestPath: redact).
   hosts:
     - azuregos.example.com
   tls: []

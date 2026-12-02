@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import generate_api_key, hash_api_key
+from app.core.security import API_KEY_PREFIX, generate_api_key, hash_api_key
 from app.models.api_key import ApiKey
 from app.models.user import User
 
@@ -43,7 +43,13 @@ async def create_key(db: AsyncSession, user: User, name: str) -> tuple[ApiKey, s
             f"You can have at most {MAX_KEYS_PER_USER} API keys; revoke one first"
         )
     key = generate_api_key()
-    row = ApiKey(user_id=user.id, name=name, prefix=key[:12], key_hash=hash_api_key(key))
+    # Shown in the UI to tell keys apart: the fixed prefix plus 8 random characters.
+    row = ApiKey(
+        user_id=user.id,
+        name=name,
+        prefix=key[: len(API_KEY_PREFIX) + 8],
+        key_hash=hash_api_key(key),
+    )
     db.add(row)
     await db.commit()
     await db.refresh(row)

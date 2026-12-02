@@ -21,7 +21,7 @@ def test_create_list_use_and_revoke(client, make_user, live_db):
     created = _create(client, alice)
     key = created["key"]
     assert key.startswith("azuregos_") and len(key) > 40
-    assert created["prefix"] == key[:12]
+    assert created["prefix"] == key[:17]
 
     # Listed without the key itself.
     listed = client.get("/api/api-keys", headers=alice).json()
@@ -104,3 +104,21 @@ def test_key_limit(client, make_user, monkeypatch):
     resp = client.post("/api/api-keys", json={"name": "three"}, headers=alice)
     assert resp.status_code == 400
     assert "at most 2" in resp.json()["detail"]
+
+
+def test_keys_cannot_set_passwords(client, make_user):
+    """A leaked key mustn't become a password sign-in that outlives revoking it."""
+    _, admin = make_user("admin")
+    as_key = {"Authorization": f"Bearer {_create(client, admin)['key']}"}
+    me = client.get("/api/auth/me", headers=admin).json()
+    new = {"email": "new@example.com", "password": "password123", "role": "end_user"}
+    assert client.post("/api/users", json=new, headers=as_key).status_code == 403
+    resp = client.patch(f"/api/users/{me['id']}", json={"password": "new-password-1"},
+                        headers=as_key)
+    assert resp.status_code == 403
+    assert "session" in resp.json()["detail"]
+    # Other changes are fine with a key, and passwords are fine with a session.
+    renamed = client.patch(f"/api/users/{me['id']}", json={"display_name": "Ops"},
+                           headers=as_key)
+    assert renamed.status_code == 200 and renamed.json()["display_name"] == "Ops"
+    assert client.post("/api/users", json=new, headers=admin).status_code == 201

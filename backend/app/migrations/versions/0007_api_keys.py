@@ -21,7 +21,7 @@ def upgrade() -> None:
         sa.Column("user_id", postgresql.UUID(as_uuid=True),
                   sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
         sa.Column("name", sa.String(120), nullable=False),
-        sa.Column("prefix", sa.String(16), nullable=False),
+        sa.Column("prefix", sa.String(32), nullable=False),
         sa.Column("key_hash", sa.String(64), nullable=False),
         sa.Column("last_used_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(),

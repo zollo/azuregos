@@ -3976,6 +3976,7 @@
         ]
       },
       "post": {
+        "description": "Create a local account. Needs a session sign-in: it sets a password.",
         "operationId": "create_user",
         "requestBody": {
           "content": {
@@ -4061,6 +4062,7 @@
         ]
       },
       "patch": {
+        "description": "Update an account. Setting `password` needs a session sign-in, not an API key.",
         "operationId": "update_user",
         "parameters": [
           {

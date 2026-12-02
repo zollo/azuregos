@@ -34,8 +34,9 @@ SERVER_NAME = "azuregos"
 INSTRUCTIONS = """\
 Azuregos is a service desk in front of Azure DevOps: users submit tickets through
 admin-defined portals and each ticket becomes an ADO work item. These tools are the
-Azuregos REST API, one per endpoint, acting as the user who owns the API key; what that
-user's role allows is enforced by the API.
+Azuregos REST API, one per endpoint, acting as the user who owns the API key. Every
+tool is listed for everyone, but the API enforces that user's role: staff tools
+(portals, categories, users, the ADO connection, SSO) answer 403 to end users.
 
 To raise a ticket: portal_catalog to find a portal, get_portal for its form fields, then
 create_ticket. "My tickets" is list_my_tickets; staff can pass all_tickets=true for the

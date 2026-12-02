@@ -812,7 +812,7 @@
     {
       "name": "create_user",
       "title": "Create User",
-      "description": "Create User",
+      "description": "Create a local account. Needs a session sign-in: it sets a password.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4615,7 +4615,7 @@
     {
       "name": "update_user",
       "title": "Update User",
-      "description": "Update User",
+      "description": "Update an account. Setting `password` needs a session sign-in, not an API key.",
       "inputSchema": {
         "type": "object",
         "properties": {

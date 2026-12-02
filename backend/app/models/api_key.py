@@ -25,7 +25,7 @@ class ApiKey(UUIDMixin, TimestampMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     # First characters of the key, shown in the UI so keys can be told apart.
-    prefix: Mapped[str] = mapped_column(String(16), nullable=False)
+    prefix: Mapped[str] = mapped_column(String(32), nullable=False)
     # SHA-256 of the full key; the key itself is shown once, at creation.
     key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials
 from zollo_platform.auth import BearerAuth
 
 from app.core.security import is_api_key
@@ -24,6 +25,23 @@ get_current_user = auth.get_current_user
 # The caller signed in with a session: API keys are refused, so a leaked key can't
 # mint more keys or change the account's password.
 get_session_user = auth.get_session_user
+
+
+async def signed_in_with_api_key(
+    creds: HTTPAuthorizationCredentials | None = Depends(auth.scheme),
+) -> bool:
+    """Whether the caller sent an API key rather than a session token."""
+    return creds is not None and is_api_key(creds.credentials)
+
+
+def refuse_password_from_api_key(via_key: bool) -> None:
+    """Setting a password with an API key would turn a leaked key into a sign-in that
+    outlives revoking it, so passwords are only set from a session."""
+    if via_key:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Setting a password needs a session sign-in, not an API key",
+        )
 
 
 def _forbidden(detail: str) -> HTTPException:

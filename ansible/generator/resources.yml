@@ -422,9 +422,9 @@ ignore:
   "POST /api/auth/register": end-user self sign-up
   "GET /api/auth/me": session lookup for the UI
   "GET /api/auth/providers": sign-in buttons for the UI
-  "GET /api/api-keys": personal API keys need a password sign-in and are shown once; not configuration
-  "POST /api/api-keys": personal API keys need a password sign-in and are shown once; not configuration
-  "DELETE /api/api-keys/{key_id}": personal API keys need a password sign-in and are shown once; not configuration
+  "GET /api/api-keys": personal API keys need a session sign-in (not a key) and are shown once; not configuration
+  "POST /api/api-keys": personal API keys need a session sign-in (not a key) and are shown once; not configuration
+  "DELETE /api/api-keys/{key_id}": personal API keys need a session sign-in (not a key) and are shown once; not configuration
   "GET /api/auth/oidc/login": browser redirect flow
   "GET /api/auth/oidc/callback": browser redirect flow
   "GET /api/auth/saml/login": browser redirect flow
