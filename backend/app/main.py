@@ -12,6 +12,7 @@ from app.api.openapi import mcp_exclude, operation_id
 from app.api.routes import api_router
 from app.config import settings
 from app.db import AsyncSessionLocal
+from app.mcp_server import MCP_PATH, create_mcp
 from app.models.user import UserRole
 from app.services import user_service
 
@@ -41,7 +42,8 @@ async def lifespan(app: FastAPI):
     except Exception:  # noqa: BLE001
         # Don't crash the API if bootstrap fails (e.g. migrations not yet run).
         logger.exception("Admin bootstrap failed; continuing")
-    yield
+    async with mcp.lifespan():
+        yield
 
 
 app = FastAPI(
@@ -60,7 +62,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# JSON logs with request ids, Prometheus metrics at /metrics.
+# JSON logs with request ids, Prometheus metrics at /metrics; ?key= is redacted.
 install_observability(app, service="azuregos")
 
 app.include_router(api_router)
@@ -68,4 +70,9 @@ app.include_router(api_router)
 
 @app.get("/", openapi_extra=mcp_exclude("Service banner; use health and build_info."))
 async def root() -> dict:
-    return {"name": "Azuregos", "version": app.version, "docs": "/docs"}
+    return {"name": "Azuregos", "version": app.version, "docs": "/docs", "mcp": MCP_PATH}
+
+
+# After every route: the tools (and their exclusions) come from them.
+mcp = create_mcp(app)
+mcp.mount()

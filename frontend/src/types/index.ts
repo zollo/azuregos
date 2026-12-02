@@ -271,3 +271,13 @@ export interface BuildInfo {
   ado_configured: boolean;
   ado_source?: AdoConnectionSource;
 }
+
+export interface ApiKey {
+  id: string;
+  name: string;
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  // Only in the response that creates the key.
+  key?: string;
+}

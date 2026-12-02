@@ -175,6 +175,116 @@
         "title": "AdoStoredConnection",
         "type": "object"
       },
+      "ApiKeyCreate": {
+        "properties": {
+          "name": {
+            "description": "A label, e.g. 'Claude'.",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ApiKeyCreate",
+        "type": "object"
+      },
+      "ApiKeyCreated": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "description": "The full key. Shown only once; store it securely.",
+            "title": "Key",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "The key's first characters, to tell keys apart.",
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "created_at",
+          "last_used_at",
+          "key"
+        ],
+        "title": "ApiKeyCreated",
+        "type": "object"
+      },
+      "ApiKeyRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "The key's first characters, to tell keys apart.",
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "ApiKeyRead",
+        "type": "object"
+      },
       "AuthProvider": {
         "enum": [
           "local",
@@ -2057,7 +2167,7 @@
     },
     "securitySchemes": {
       "HTTPBearer": {
-        "description": "A session token from POST /api/auth/login or a federated sign-in.",
+        "description": "A session token from POST /api/auth/login or a federated sign-in, or a personal API key (azuregos_\u2026).",
         "scheme": "bearer",
         "type": "http"
       }
@@ -2373,6 +2483,133 @@
         ]
       }
     },
+    "/api/api-keys": {
+      "get": {
+        "description": "Your API keys, newest first (names and prefixes; never the keys themselves).",
+        "operationId": "list_api_keys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeyRead"
+                  },
+                  "title": "Response List Api Keys",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Api Keys",
+        "tags": [
+          "api-keys"
+        ],
+        "x-azuregos-mcp": {
+          "exclude": "API keys can't manage API keys; use the web UI."
+        }
+      },
+      "post": {
+        "description": "Create a key. The full key is returned once; only its hash is stored.",
+        "operationId": "create_api_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Api Key",
+        "tags": [
+          "api-keys"
+        ],
+        "x-azuregos-mcp": {
+          "exclude": "API keys can't manage API keys; use the web UI."
+        }
+      }
+    },
+    "/api/api-keys/{key_id}": {
+      "delete": {
+        "description": "Revoke a key. Anything using it stops working at once.",
+        "operationId": "revoke_api_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Api Key",
+        "tags": [
+          "api-keys"
+        ],
+        "x-azuregos-mcp": {
+          "exclude": "API keys can't manage API keys; use the web UI."
+        }
+      }
+    },
     "/api/auth/login": {
       "post": {
         "operationId": "login",
@@ -2413,7 +2650,7 @@
           "auth"
         ],
         "x-azuregos-mcp": {
-          "exclude": "Returns a bearer token; the MCP server authenticates itself and must not hand tokens to the model."
+          "exclude": "Returns a bearer token; MCP clients authenticate with an API key and must not hand tokens to the model."
         }
       }
     },
@@ -2580,7 +2817,7 @@
           "auth"
         ],
         "x-azuregos-mcp": {
-          "exclude": "Returns a bearer token; the MCP server authenticates itself and must not hand tokens to the model."
+          "exclude": "Returns a bearer token; MCP clients authenticate with an API key and must not hand tokens to the model."
         }
       }
     },

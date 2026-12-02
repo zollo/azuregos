@@ -39,6 +39,7 @@ export default function Layout() {
             </Link>
           )}
           {isStaff(user) && <NavLink to="/admin/tickets">Queue</NavLink>}
+          <NavLink to="/integrations">AI tools</NavLink>
           <NavLink to="/info">Info</NavLink>
         </div>
         <div className="spacer" />

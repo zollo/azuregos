@@ -7,9 +7,10 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import decode_access_token, hash_password, verify_password
+from app.core.security import decode_access_token, hash_password, is_api_key, verify_password
 from app.models.portal import Portal
 from app.models.user import AuthProvider, PortalAdmin, User, UserRole
+from app.services import api_key_service
 
 
 async def get_by_email(db: AsyncSession, email: str) -> User | None:
@@ -18,7 +19,10 @@ async def get_by_email(db: AsyncSession, email: str) -> User | None:
 
 
 async def resolve_token(db: AsyncSession, token: str) -> User | None:
-    """The active user a session JWT belongs to, or None if it is invalid or expired."""
+    """The active user a session JWT or API key belongs to, or None if it is invalid,
+    expired or revoked."""
+    if is_api_key(token):
+        return await api_key_service.resolve_key(db, token)
     try:
         user_id = uuid.UUID(str(decode_access_token(token).get("sub")))
     except (jwt.PyJWTError, ValueError):
