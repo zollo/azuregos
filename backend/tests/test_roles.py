@@ -301,3 +301,43 @@ async def test_bearer_tokens(users, sessionmaker):
             assert (await api.get("/metrics")).status_code == 200
     finally:
         app.dependency_overrides.clear()
+
+
+async def test_readiness(sessionmaker, monkeypatch):
+    from app.api.routes import health
+
+    async def _db():
+        async with sessionmaker() as session:
+            yield session
+
+    async def _broken_ado(_db):
+        raise RuntimeError("bad saved connection")
+
+    app.dependency_overrides[get_db] = _db
+    try:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://t") as api:
+            ok = await api.get("/api/health/ready")
+            assert ok.status_code == 200
+            assert ok.json()["database"] is True
+
+            # A broken ADO setting is reported, but never makes the API unready.
+            monkeypatch.setattr(health, "resolve_connection", _broken_ado)
+            res = await api.get("/api/health/ready")
+            assert res.status_code == 200
+            assert res.json()["database"] is True
+            assert res.json()["ado_configured"] is False
+
+            class _DownSession:
+                async def execute(self, *_a, **_k):
+                    raise OSError("connection refused")
+
+            async def _down():
+                yield _DownSession()
+
+            app.dependency_overrides[get_db] = _down
+            down = await api.get("/api/health/ready")
+            assert down.status_code == 503
+            assert down.json()["database"] is False
+    finally:
+        app.dependency_overrides.clear()
