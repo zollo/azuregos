@@ -90,7 +90,7 @@ The primary dev box (WSL) has no `pip`, `node`, or `docker`, so local checks are
 - SQLAlchemy relationship forward refs stay quoted; ruff `UP037` is intentionally ignored. `known-first-party = ["app"]`.
 - **TypeScript:** import `type FormEvent` / `type ReactNode` from `react`; don't use the `React.*` namespace (it's a UMD global in modules and fails strict `tsc`).
 - JSX attribute strings don't process backslash escapes (`"Proj\Team"`, not `"Proj\\Team"`).
-- **Healthchecks:** the worker reuses the backend image, so any compose that runs it must override the inherited HTTP healthcheck (it uses `celery inspect ping`). Frontend checks must hit `127.0.0.1`, not `localhost` — busybox wget tries `::1` first and nginx listens IPv4-only. TrueNAS stays "Deploying" until every container is healthy.
+- **Healthchecks:** the worker reuses the backend image, so any compose that runs it must override the inherited HTTP healthcheck (it uses `celery inspect ping`). Frontend checks must hit `127.0.0.1`, not `localhost` — busybox wget tries `::1` first and nginx listens IPv4-only.
 
 ## CI, releases & conventions
 
@@ -101,7 +101,6 @@ The repo is **squash-merge only**, with the squash commit title = PR title, and 
 ## Deployments
 
 - `docker-compose.yml` (+ dev override) — local/dev; builds images from source.
-- `deploy/truenas/` — TrueNAS SCALE compose using the published GHCR images. Only the frontend port (default 30080) is published, Postgres data lives on a host dataset, and every secret is an env var with an insecure placeholder default.
 - `charts/azuregos/` — Helm chart, published by CI to `oci://ghcr.io/zollo/charts/azuregos` (version = release). Names, labels, Services, PodDisruptionBudgets, the optional `metrics.serviceMonitor` and the worker Deployment (`zollo-app.worker`, a Recreate singleton because it embeds beat) come from the `zollo-app` library chart (zollo/platform `charts/zollo-app`); the Postgres and Redis pods use `stablePodLabels`, so a release doesn't restart them. Run `helm dependency build charts/azuregos` before `helm lint` or `helm template`. The backend runs `alembic upgrade head` in an init container and can scale horizontally; scale the worker with `worker.concurrency`.
 - GHCR packages `ghcr.io/zollo/azuregos-{backend,frontend}` are public (no pull secret needed).
 
