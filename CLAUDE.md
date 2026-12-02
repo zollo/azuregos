@@ -55,6 +55,8 @@ The primary dev box (WSL) has no `pip`, `node`, or `docker`, so local checks are
 
 **Services:** `backend` (FastAPI), `worker` (same backend image running Celery + embedded beat), `frontend` (React/Vite SPA served by nginx), Postgres, Redis (Celery broker only — no durable data).
 
+**Shared code** comes from the `zollo-platform` package (zollo/platform `python/`, installed from its GitHub release wheel): the DB session (and the per-task Celery engine), passwords (bcrypt) and session JWTs, the bearer-auth dependency, the at-rest `SecretBox` (context `azuregos-secret`, so saved secrets stay readable), and JSON logging with request ids + Prometheus `/metrics` (`install_observability`; the Celery worker and beat log JSON too, via `setup_logging`). Azuregos's modules (`db.py`, `core/security.py`, `api/deps.py`) are thin wrappers that keep the old names; fix shared behaviour in zollo/platform and bump the wheel version here. `user_service.resolve_token` turns a bearer token into an active user (None otherwise).
+
 **Ticket lifecycle / offline cache** (`services/ticket_service.py`, `workers/tasks.py`): a submission is always persisted to the `tickets` table first, then pushed to ADO best-effort. If the push fails the row stays `pending` and the beat-scheduled `retry_pending_tickets` task retries it every `ADO_RETRY_INTERVAL_SECONDS`. `SyncStatus`: `pending → syncing → synced`, or `failed` once a non-retryable error (4xx other than 429) occurs or `ADO_MAX_RETRY_ATTEMPTS` is hit. The `tickets` table *is* the offline cache.
 
 **ADO connection** (`services/ado_connection.py`): either the `ADO_*` env vars or a connection an admin saves at `/admin/ado` (singleton `ado_connection` row, PAT Fernet-encrypted with a key derived from `SECRET_KEY`). A saved connection wins and replaces the env vars as a whole; deleting it reverts. It's read per call, so always get a client via `await get_ado_client(db)` and use `client.default_project`, never `settings.ado_*` directly.
@@ -87,6 +89,8 @@ The primary dev box (WSL) has no `pip`, `node`, or `docker`, so local checks are
 - **Celery tasks** run each invocation in a fresh `asyncio.run`; use `db.create_worker_engine()` (NullPool, disposed per run), never the shared pooled engine.
 - **Migrations** are hand-written in `app/migrations/versions/` and chained via `down_revision`. That directory has relaxed ruff rules (E501/I001).
 - **Slugs** regenerate only when the name actually changes, and `_unique_slug` must exclude the current row.
+- bcrypt ≥ 5 raises on passwords > 72 bytes; `zollo_platform.security` truncates explicitly. Hashes made by the old passlib code are plain `$2b$` and still verify.
+- Saved secrets are encrypted with a `SecretBox` built at import: tests that simulate a rotated `SECRET_KEY` patch `security._box`, not `settings.secret_key`.
 - SQLAlchemy relationship forward refs stay quoted; ruff `UP037` is intentionally ignored. `known-first-party = ["app"]`.
 - **TypeScript:** import `type FormEvent` / `type ReactNode` from `react`; don't use the `React.*` namespace (it's a UMD global in modules and fails strict `tsc`).
 - JSX attribute strings don't process backslash escapes (`"Proj\Team"`, not `"Proj\\Team"`).

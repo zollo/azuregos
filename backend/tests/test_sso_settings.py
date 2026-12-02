@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
+from zollo_platform.secretbox import SecretBox
 
 from app.api.deps import get_current_user
 from app.config import settings
@@ -305,7 +306,7 @@ async def test_oidc_rejects_bad_values(api, no_env_sso, fake_discovery):
 async def test_oidc_undecryptable_secret_fails_closed(api, db, env_oidc, fake_discovery,
                                                       monkeypatch):
     await api.put("/api/sso/oidc", json=OIDC_BODY)
-    monkeypatch.setattr(settings, "secret_key", "rotated")
+    monkeypatch.setattr(security, "_box", SecretBox("rotated", context="azuregos-secret"))
     cfg = await resolve_oidc(db)
     assert cfg.source == SettingsSource.database
     assert not cfg.active  # no fallback to the env-enabled provider

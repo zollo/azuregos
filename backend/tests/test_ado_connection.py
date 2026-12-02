@@ -9,6 +9,7 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
+from zollo_platform.secretbox import SecretBox
 
 from app.api.deps import get_current_user
 from app.api.routes import ado as ado_routes
@@ -149,7 +150,7 @@ def test_secret_roundtrip_and_not_plaintext():
 
 def test_secret_unreadable_after_key_rotation(monkeypatch):
     token = security.encrypt_secret("s3cret")
-    monkeypatch.setattr(settings, "secret_key", "a-different-key")
+    monkeypatch.setattr(security, "_box", SecretBox("a-different-key", context="azuregos-secret"))
     with pytest.raises(security.SecretDecryptionError):
         security.decrypt_secret(token)
 
@@ -184,7 +185,7 @@ async def test_saved_connection_wins_and_is_not_mixed_with_env(db, env_ado):
 
 async def test_undecryptable_saved_pat_fails_closed(db, env_ado, monkeypatch):
     await _save_row(db)
-    monkeypatch.setattr(settings, "secret_key", "rotated")
+    monkeypatch.setattr(security, "_box", SecretBox("rotated", context="azuregos-secret"))
     conn = await resolve_connection(db)
     assert conn.source == ConnectionSource.database
     assert not conn.configured
