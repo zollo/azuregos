@@ -13,9 +13,9 @@ spec:
       {{- include "azuregos.selectorLabels" (list . "redis") | nindent 6 }}
   template:
     metadata:
+      # No chart/app version here: a release must not restart the broker (queued tasks).
       labels:
-        {{- include "azuregos.labels" . | nindent 8 }}
-        app.kubernetes.io/component: redis
+        {{- include "zollo-app.stablePodLabels" (list . "redis") | nindent 8 }}
     spec:
       serviceAccountName: {{ include "azuregos.fullname" . }}
       securityContext:
