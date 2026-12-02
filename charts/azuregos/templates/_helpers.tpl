@@ -1,53 +1,13 @@
-{{- define "azuregos.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
-{{- end }}
-
-{{- define "azuregos.fullname" -}}
-{{- if .Values.fullnameOverride }}
-{{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
-{{- else }}
-{{- $name := default .Chart.Name .Values.nameOverride }}
-{{- if contains $name .Release.Name }}
-{{- .Release.Name | trunc 63 | trimSuffix "-" }}
-{{- else }}
-{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
-{{- end }}
-{{- end }}
-{{- end }}
-
-{{- define "azuregos.chart" -}}
-{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
-{{- end }}
-
-{{- define "azuregos.labels" -}}
-helm.sh/chart: {{ include "azuregos.chart" . }}
-app.kubernetes.io/name: {{ include "azuregos.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
-{{- if .Chart.AppVersion }}
-app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
-{{- end }}
-app.kubernetes.io/managed-by: {{ .Release.Service }}
-{{- end }}
-
+{{/* Names, labels and images come from the zollo-app library chart (zollo/platform). */}}
+{{- define "azuregos.name" -}}{{ include "zollo-app.name" . }}{{- end }}
+{{- define "azuregos.fullname" -}}{{ include "zollo-app.fullname" . }}{{- end }}
+{{- define "azuregos.chart" -}}{{ include "zollo-app.chart" . }}{{- end }}
+{{- define "azuregos.labels" -}}{{ include "zollo-app.labels" . }}{{- end }}
 {{/* Selector labels for one component: include "azuregos.selectorLabels" (list . "backend") */}}
-{{- define "azuregos.selectorLabels" -}}
-{{- $root := index . 0 -}}
-app.kubernetes.io/name: {{ include "azuregos.name" $root }}
-app.kubernetes.io/instance: {{ $root.Release.Name }}
-app.kubernetes.io/component: {{ index . 1 }}
-{{- end }}
-
-{{- define "azuregos.tag" -}}
-{{- .Values.image.tag | default .Chart.AppVersion | default "latest" }}
-{{- end }}
-
-{{- define "azuregos.backendImage" -}}
-{{- printf "%s:%s" .Values.image.backend (include "azuregos.tag" .) }}
-{{- end }}
-
-{{- define "azuregos.frontendImage" -}}
-{{- printf "%s:%s" .Values.image.frontend (include "azuregos.tag" .) }}
-{{- end }}
+{{- define "azuregos.selectorLabels" -}}{{ include "zollo-app.selectorLabels" . }}{{- end }}
+{{- define "azuregos.tag" -}}{{ include "zollo-app.tag" . }}{{- end }}
+{{- define "azuregos.backendImage" -}}{{ include "zollo-app.image" (list . .Values.image.backend) }}{{- end }}
+{{- define "azuregos.frontendImage" -}}{{ include "zollo-app.image" (list . .Values.image.frontend) }}{{- end }}
 
 {{- define "azuregos.secretName" -}}
 {{- .Values.existingSecret | default (printf "%s-secrets" (include "azuregos.fullname" .)) }}
@@ -81,7 +41,7 @@ app.kubernetes.io/component: {{ index . 1 }}
 {{- end }}
 {{- end }}
 
-{{/* envFrom shared by the backend, the migration init container and the worker */}}
+{{/* envFrom shared by the backend, worker and migration init container */}}
 {{- define "azuregos.envFrom" -}}
 - configMapRef:
     name: {{ include "azuregos.fullname" . }}-config

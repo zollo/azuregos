@@ -37,3 +37,7 @@ celerybeat.pid
 
 # Python build output
 build/
+
+# Helm dependencies (helm dependency build charts/azuregos)
+charts/azuregos/charts/
+charts/azuregos/Chart.lock
