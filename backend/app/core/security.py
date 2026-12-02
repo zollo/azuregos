@@ -1,43 +1,37 @@
-"""Password hashing, JWT, and secret-encryption helpers."""
+"""Password hashing, JWT, and secret-encryption helpers (zollo_platform)."""
 from __future__ import annotations
 
-import base64
-import hashlib
 import uuid
-from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import jwt
-from cryptography.fernet import Fernet, InvalidToken
-from passlib.context import CryptContext
+from zollo_platform.secretbox import SecretBox
+from zollo_platform.security import TokenIssuer, hash_password, verify_password
 
 from app.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+__all__ = [
+    "SecretDecryptionError",
+    "create_access_token",
+    "decode_access_token",
+    "decrypt_secret",
+    "encrypt_secret",
+    "hash_password",
+    "verify_password",
+]
 
-
-def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
-
-
-def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+_tokens = TokenIssuer(
+    settings.secret_key,
+    algorithm=settings.jwt_algorithm,
+    expire_minutes=settings.access_token_expire_minutes,
+)
 
 
 def create_access_token(subject: str | uuid.UUID, extra: dict[str, Any] | None = None) -> str:
-    now = datetime.now(UTC)
-    payload: dict[str, Any] = {
-        "sub": str(subject),
-        "iat": now,
-        "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
-    }
-    if extra:
-        payload.update(extra)
-    return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
+    return _tokens.create(subject, extra)
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
-    return jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+    return _tokens.decode(token)
 
 
 # ── Secrets at rest ───────────────────────────────────────────────────────
@@ -45,19 +39,17 @@ class SecretDecryptionError(Exception):
     """A stored secret can't be decrypted (usually SECRET_KEY was rotated)."""
 
 
-def _fernet() -> Fernet:
-    # Derive a dedicated Fernet key from SECRET_KEY so we don't need another
-    # secret to manage. Rotating SECRET_KEY invalidates stored secrets.
-    digest = hashlib.sha256(f"azuregos-secret:{settings.secret_key}".encode()).digest()
-    return Fernet(base64.urlsafe_b64encode(digest))
+# Same key derivation as before the platform switch ("azuregos-secret"), so the saved ADO
+# PAT and SSO secrets stay readable. Rotating SECRET_KEY invalidates them.
+_box = SecretBox(settings.secret_key, context="azuregos-secret")
 
 
 def encrypt_secret(plain: str) -> str:
-    return _fernet().encrypt(plain.encode()).decode()
+    return _box.encrypt(plain)
 
 
 def decrypt_secret(token: str) -> str:
-    try:
-        return _fernet().decrypt(token.encode()).decode()
-    except InvalidToken as exc:
-        raise SecretDecryptionError("Stored secret could not be decrypted") from exc
+    plain = _box.decrypt(token)
+    if plain is None:
+        raise SecretDecryptionError("Stored secret could not be decrypted")
+    return plain

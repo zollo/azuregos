@@ -2056,14 +2056,10 @@
       }
     },
     "securitySchemes": {
-      "OAuth2PasswordBearer": {
-        "flows": {
-          "password": {
-            "scopes": {},
-            "tokenUrl": "api/auth/login"
-          }
-        },
-        "type": "oauth2"
+      "HTTPBearer": {
+        "description": "A session token from POST /api/auth/login or a federated sign-in.",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -2145,7 +2141,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List Ado Area Paths",
@@ -2165,7 +2161,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Ado Connection",
@@ -2190,7 +2186,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Ado Connection",
@@ -2235,7 +2231,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Save Ado Connection",
@@ -2282,7 +2278,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Test Ado Connection",
@@ -2311,7 +2307,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List Ado Projects",
@@ -2368,7 +2364,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List Ado Work Item Types",
@@ -2438,7 +2434,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Me",
@@ -2650,7 +2646,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Build Info",
@@ -2720,7 +2716,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Create Category",
@@ -2761,7 +2757,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Category",
@@ -2817,7 +2813,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Update Category",
@@ -2852,7 +2848,7 @@
     },
     "/api/health/ready": {
       "get": {
-        "description": "Readiness \u2014 checks the DB and reports ADO configuration.",
+        "description": "Readiness \u2014 checks the DB (503 when it is unreachable) and reports ADO configuration.",
         "operationId": "readiness",
         "responses": {
           "200": {
@@ -2896,7 +2892,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List All Portals",
@@ -2940,7 +2936,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Create Portal",
@@ -2972,7 +2968,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Portal Catalog",
@@ -3013,7 +3009,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Portal",
@@ -3069,7 +3065,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Update Portal",
@@ -3116,7 +3112,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Portal",
@@ -3136,7 +3132,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Oidc Settings",
@@ -3161,7 +3157,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Oidc Settings",
@@ -3206,7 +3202,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Save Oidc Settings",
@@ -3253,7 +3249,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Test Oidc Settings",
@@ -3273,7 +3269,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete Saml Settings",
@@ -3298,7 +3294,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Saml Settings",
@@ -3343,7 +3339,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Save Saml Settings",
@@ -3390,7 +3386,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Test Saml Settings",
@@ -3443,7 +3439,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List My Tickets",
@@ -3487,7 +3483,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Create Ticket",
@@ -3545,7 +3541,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Ticket",
@@ -3598,7 +3594,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List Ticket Comments",
@@ -3655,7 +3651,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Add Ticket Comment",
@@ -3704,7 +3700,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Retry Ticket",
@@ -3734,7 +3730,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "List Users",
@@ -3778,7 +3774,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Create User",
@@ -3819,7 +3815,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Delete User",
@@ -3875,7 +3871,7 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Update User",

@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import uuid
 
+import jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password, verify_password
+from app.core.security import decode_access_token, hash_password, verify_password
 from app.models.portal import Portal
 from app.models.user import AuthProvider, PortalAdmin, User, UserRole
 
@@ -14,6 +15,18 @@ from app.models.user import AuthProvider, PortalAdmin, User, UserRole
 async def get_by_email(db: AsyncSession, email: str) -> User | None:
     result = await db.execute(select(User).where(User.email == email.lower()))
     return result.scalar_one_or_none()
+
+
+async def resolve_token(db: AsyncSession, token: str) -> User | None:
+    """The active user a session JWT belongs to, or None if it is invalid or expired."""
+    try:
+        user_id = uuid.UUID(str(decode_access_token(token).get("sub")))
+    except (jwt.PyJWTError, ValueError):
+        return None
+    user = await db.get(User, user_id)
+    if user is None or not user.is_active:
+        return None
+    return user
 
 
 async def authenticate(db: AsyncSession, email: str, password: str) -> User | None:

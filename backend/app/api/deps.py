@@ -1,45 +1,23 @@
-"""Shared FastAPI dependencies: auth + role checks."""
+"""Shared FastAPI dependencies: authentication (zollo_platform.auth) + role checks."""
 from __future__ import annotations
 
-import uuid
-
-import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.ext.asyncio import AsyncSession
+from zollo_platform.auth import BearerAuth
 
-from app.core.security import decode_access_token
 from app.db import get_db
 from app.models.user import User
+from app.services import user_service
 
-# tokenUrl is informational (used by the OpenAPI docs "Authorize" button).
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login", auto_error=False)
-
-_credentials_error = HTTPException(
-    status_code=status.HTTP_401_UNAUTHORIZED,
-    detail="Could not validate credentials",
-    headers={"WWW-Authenticate": "Bearer"},
+auth = BearerAuth(
+    get_db=get_db,
+    resolve_token=user_service.resolve_token,
+    # No API keys yet: every bearer token is a session JWT.
+    is_api_key=lambda _token: False,
+    description="A session token from POST /api/auth/login or a federated sign-in.",
 )
 
-
-async def get_current_user(
-    token: str | None = Depends(oauth2_scheme),
-    db: AsyncSession = Depends(get_db),
-) -> User:
-    if not token:
-        raise _credentials_error
-    try:
-        payload = decode_access_token(token)
-        user_id = payload.get("sub")
-        if user_id is None:
-            raise _credentials_error
-    except jwt.PyJWTError as exc:
-        raise _credentials_error from exc
-
-    user = await db.get(User, uuid.UUID(user_id))
-    if user is None or not user.is_active:
-        raise _credentials_error
-    return user
+# The caller; 401 without a valid session token.
+get_current_user = auth.get_current_user
 
 
 def _forbidden(detail: str) -> HTTPException:

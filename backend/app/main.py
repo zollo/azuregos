@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from zollo_platform.observability import install_observability
 
 from app.api.openapi import mcp_exclude, operation_id
 from app.api.routes import api_router
@@ -14,7 +15,6 @@ from app.db import AsyncSessionLocal
 from app.models.user import UserRole
 from app.services import user_service
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("azuregos")
 
 
@@ -59,6 +59,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# JSON logs with request ids, Prometheus metrics at /metrics.
+install_observability(app, service="azuregos")
 
 app.include_router(api_router)
 

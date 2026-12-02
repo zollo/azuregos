@@ -1,28 +1,17 @@
-"""Database engine, session factory, and the declarative base."""
+"""Database engine, session factory, and the declarative base (zollo_platform.db)."""
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
-
-from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy.pool import NullPool
+from zollo_platform.db import Database, session_factory
 
 from app.config import settings
 
-engine = create_async_engine(
-    settings.database_url,
-    echo=settings.env == "development",
-    pool_pre_ping=True,
-)
-
-AsyncSessionLocal = async_sessionmaker(
-    engine, class_=AsyncSession, expire_on_commit=False, autoflush=False
-)
+database = Database(settings.database_url)
+engine = database.engine
+AsyncSessionLocal = database.sessions
+# FastAPI dependency yielding a database session.
+get_db = database.get_db
 
 
 def create_worker_engine() -> tuple[AsyncEngine, async_sessionmaker[AsyncSession]]:
@@ -30,24 +19,12 @@ def create_worker_engine() -> tuple[AsyncEngine, async_sessionmaker[AsyncSession
 
     Celery runs each task in a fresh ``asyncio.run`` loop. A pooled connection
     is bound to the loop that created it, so reusing the app's shared engine
-    across loops raises "attached to a different loop". ``NullPool`` sidesteps
-    this by never reusing connections; the caller disposes the engine per run.
+    across loops raises "attached to a different loop". The worker engine uses
+    ``NullPool``; the caller disposes it per run.
     """
-    worker_engine = create_async_engine(settings.database_url, poolclass=NullPool)
-    return worker_engine, async_sessionmaker(
-        worker_engine, class_=AsyncSession, expire_on_commit=False, autoflush=False
-    )
+    worker_engine = database.worker_engine()
+    return worker_engine, session_factory(worker_engine)
 
 
 class Base(DeclarativeBase):
     """Declarative base for all ORM models."""
-
-
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """FastAPI dependency yielding a database session."""
-    async with AsyncSessionLocal() as session:
-        try:
-            yield session
-        except Exception:
-            await session.rollback()
-            raise
